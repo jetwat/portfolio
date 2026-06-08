@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Jetwat Warathip — Personal Archive</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#e8e4dc;
+    --panel:#eeebe3;
+    --ink:#1a1a18;
+    --border:#c4bfb5;
+    --muted:#6b6860;
+    --stamp:#8a3a2e;            /* restrained oxblood archival stamp */
+    --stamp-soft:rgba(138,58,46,.10);
+    --line:1px solid var(--border);
+    --mono:'Space Mono', ui-monospace, monospace;
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0;}
+
+  html{ -webkit-text-size-adjust:100%; }
+
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:var(--mono);
+    line-height:1.55;
+    font-size:15px;
+    /* faint paper texture from layered hairlines */
+    background-image:
+      repeating-linear-gradient(0deg, rgba(26,26,24,.022) 0 1px, transparent 1px 4px);
+    background-attachment:fixed;
+    padding:clamp(14px,3.4vw,48px);
+    overflow-x:hidden;
+  }
+
+  ::selection{ background:var(--stamp); color:var(--bg); }
+
+  a{ color:inherit; }
+
+  .sheet{
+    max-width:1180px;
+    margin:0 auto;
+    position:relative;
+  }
+
+  /* corner registration marks */
+  .reg{
+    position:absolute; width:16px; height:16px; color:var(--muted);
+    pointer-events:none; z-index:3;
+  }
+  .reg::before,.reg::after{ content:""; position:absolute; background:currentColor; }
+  .reg::before{ left:50%; top:0; width:1px; height:100%; transform:translateX(-.5px); }
+  .reg::after{ top:50%; left:0; height:1px; width:100%; transform:translateY(-.5px); }
+  .reg.tl{ top:-9px; left:-9px; } .reg.tr{ top:-9px; right:-9px; }
+  .reg.bl{ bottom:-9px; left:-9px; } .reg.br{ bottom:-9px; right:-9px; }
+
+  /* ---------- masthead ---------- */
+  .masthead-bar{
+    display:flex; justify-content:space-between; align-items:flex-end;
+    gap:16px; flex-wrap:wrap;
+    font-size:11px; letter-spacing:.14em; text-transform:uppercase;
+    color:var(--muted);
+    padding-bottom:8px;
+    border-bottom:3px double var(--border);
+  }
+  .masthead-bar .right{ text-align:right; }
+  .masthead-bar b{ color:var(--ink); font-weight:700; }
+  .blink{ display:inline-block; width:7px; height:13px; background:var(--stamp);
+    margin-left:4px; transform:translateY(2px); animation:blink 1.1s steps(1) infinite; }
+  @keyframes blink{ 50%{ opacity:0; } }
+
+  .cover{
+    display:grid;
+    grid-template-columns: 1fr minmax(220px, 300px);
+    gap:0;
+    border:var(--line);
+    border-top:none;
+    margin-top:0;
+  }
+  .cover-main{ padding:clamp(20px,3vw,40px) clamp(20px,3vw,40px) clamp(18px,2.4vw,30px); }
+  .filetag{
+    font-size:11px; letter-spacing:.2em; color:var(--stamp); font-weight:700;
+    text-transform:uppercase; margin-bottom:18px; display:flex; gap:10px; align-items:center;
+  }
+  .filetag::after{ content:""; height:1px; flex:1; background:var(--border); }
+
+  .name{
+    font-weight:700; line-height:.98; letter-spacing:-.01em;
+    font-size:clamp(34px, 8.2vw, 92px);
+    text-transform:uppercase;
+  }
+  .name .sur{ color:var(--ink); }
+  .role{
+    margin-top:18px; font-size:clamp(13px,1.5vw,16px);
+    display:flex; gap:10px 16px; flex-wrap:wrap; align-items:baseline;
+    color:var(--muted);
+  }
+  .role b{ color:var(--ink); font-weight:700; }
+  .role .sep{ color:var(--border); }
+
+  .cover-meta{
+    border-left:var(--line);
+    padding:clamp(18px,2.2vw,26px);
+    display:flex; flex-direction:column; gap:0;
+    background:
+      repeating-linear-gradient(135deg, transparent 0 11px, rgba(26,26,24,.03) 11px 12px);
+  }
+  .metarow{
+    display:flex; justify-content:space-between; gap:10px;
+    font-size:11px; letter-spacing:.06em; text-transform:uppercase;
+    padding:9px 0; border-bottom:1px dashed var(--border);
+  }
+  .metarow:first-child{ padding-top:0; }
+  .metarow:last-child{ border-bottom:none; }
+  .metarow .k{ color:var(--muted); }
+  .metarow .v{ color:var(--ink); font-weight:700; text-align:right; }
+  .stamp{
+    margin-top:auto; align-self:flex-start; margin-top:18px;
+    border:2px solid var(--stamp); color:var(--stamp);
+    font-size:10px; font-weight:700; letter-spacing:.18em; text-transform:uppercase;
+    padding:7px 12px; transform:rotate(-3.5deg); border-radius:2px;
+    background:var(--stamp-soft);
+  }
+
+  /* ---------- folder tabs ---------- */
+  .tabs{
+    display:flex; gap:6px; flex-wrap:wrap;
+    margin-top:26px; padding-left:4px;
+    position:relative; z-index:2;
+  }
+  .tab{
+    appearance:none; cursor:pointer; font-family:var(--mono);
+    background:var(--bg); color:var(--muted);
+    border:var(--line); border-bottom:none;
+    padding:11px 16px 13px;
+    font-size:11px; letter-spacing:.1em; text-transform:uppercase; font-weight:700;
+    clip-path:polygon(7px 0, calc(100% - 7px) 0, 100% 100%, 0 100%);
+    transition:color .15s, background .15s, transform .15s;
+    display:flex; align-items:baseline; gap:8px;
+    line-height:1.2; text-align:left; margin-bottom:-1px;
+  }
+  .tab .code{ color:var(--stamp); font-size:9px; opacity:.7; }
+  .tab:hover{ color:var(--ink); transform:translateY(-2px); }
+  .tab[aria-selected="true"]{
+    background:var(--panel); color:var(--ink);
+    transform:translateY(0);
+  }
+  .tab[aria-selected="true"] .code{ opacity:1; }
+
+  /* ---------- panel ---------- */
+  .panel-wrap{
+    border:var(--line);
+    background:var(--panel);
+    position:relative;
+    min-height:380px;
+  }
+  .panel-head{
+    display:flex; justify-content:space-between; align-items:center;
+    gap:12px; flex-wrap:wrap;
+    padding:10px clamp(18px,2.4vw,32px);
+    border-bottom:var(--line);
+    font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:var(--muted);
+  }
+  .panel-head .sect{ color:var(--ink); font-weight:700; letter-spacing:.2em; }
+  .panel-head .pg{ color:var(--muted); }
+
+  .panel{
+    display:none;
+    padding:clamp(22px,3vw,44px);
+    animation:reveal .35s ease both;
+  }
+  .panel.active{ display:block; }
+  @keyframes reveal{ from{ opacity:0; transform:translateY(6px); } to{ opacity:1; transform:none; } }
+
+  .panel h2{
+    font-size:11px; letter-spacing:.2em; text-transform:uppercase; color:var(--stamp);
+    font-weight:700; margin-bottom:16px; display:flex; gap:10px; align-items:center;
+  }
+  .panel h2::after{ content:""; height:1px; flex:1; background:var(--border); }
+
+  /* About */
+  .about-grid{ display:grid; grid-template-columns:1.6fr 1fr; gap:clamp(24px,3vw,52px); }
+  .lede{ font-size:clamp(16px,1.9vw,21px); line-height:1.7; text-wrap:pretty; }
+  .lede .mark{ background:var(--stamp-soft); color:var(--stamp); padding:0 4px; font-weight:700; }
+  .about-side{ border-left:var(--line); padding-left:clamp(18px,2vw,28px); }
+  .deftable .metarow{ font-size:12px; }
+
+  /* Skills */
+  .skill-block{ border-top:var(--line); padding:18px 0; display:grid;
+    grid-template-columns:170px 1fr; gap:18px; align-items:start; }
+  .skill-block:last-child{ border-bottom:var(--line); }
+  .skill-block .label{ font-size:11px; letter-spacing:.14em; text-transform:uppercase;
+    color:var(--muted); padding-top:4px; }
+  .skill-block .label .n{ color:var(--stamp); font-weight:700; }
+  .chips{ display:flex; flex-wrap:wrap; gap:8px; }
+  .chip{ border:var(--line); padding:6px 12px; font-size:12.5px;
+    background:var(--bg); transition:background .15s, border-color .15s; }
+  .chip:hover{ border-color:var(--muted); }
+
+  /* Projects */
+  .records{ display:flex; flex-direction:column; }
+  .record{
+    display:grid; grid-template-columns:auto 1fr auto; gap:clamp(14px,2vw,28px);
+    align-items:baseline; padding:20px 4px; border-top:var(--line);
+    text-decoration:none; transition:background .18s, padding-left .18s;
+  }
+  .record:last-child{ border-bottom:var(--line); }
+  .record:hover{ background:var(--bg); padding-left:14px; }
+  .record .fid{ font-size:11px; letter-spacing:.1em; color:var(--stamp); font-weight:700; padding-top:6px; }
+  .record .body h3{ font-size:clamp(19px,2.4vw,27px); font-weight:700; letter-spacing:-.01em;
+    display:flex; align-items:center; gap:12px; }
+  .record .body h3 .arrow{ color:var(--muted); font-size:16px; opacity:0; transform:translateX(-6px);
+    transition:opacity .18s, transform .18s; }
+  .record:hover .body h3 .arrow{ opacity:1; transform:none; }
+  .record .desc{ color:var(--muted); margin-top:6px; font-size:13.5px; text-wrap:pretty; }
+  .record .stack{ display:flex; gap:6px; flex-wrap:wrap; margin-top:11px; }
+  .record .stack span{ font-size:10.5px; letter-spacing:.06em; text-transform:uppercase;
+    color:var(--muted); border:1px dashed var(--border); padding:3px 8px; }
+  .record .yr{ font-size:11px; color:var(--muted); letter-spacing:.1em;
+    text-align:right; white-space:nowrap; padding-top:6px; }
+  .record .yr b{ display:block; color:var(--ink); font-weight:700; font-size:13px; }
+
+  /* Experience */
+  .exp{ display:grid; grid-template-columns:200px 1fr; gap:0; border-top:var(--line); }
+  .exp:last-of-type{ border-bottom:var(--line); }
+  .exp .when{ padding:22px clamp(14px,2vw,24px) 22px 4px; border-right:var(--line);
+    font-size:11px; letter-spacing:.08em; color:var(--muted); text-transform:uppercase; }
+  .exp .when b{ display:block; color:var(--ink); font-weight:700; font-size:13px;
+    margin-bottom:5px; letter-spacing:0; text-transform:none; }
+  .exp .what{ padding:22px 4px 22px clamp(18px,2.4vw,30px); }
+  .exp .what .org{ font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--stamp);
+    font-weight:700; margin-bottom:5px; }
+  .exp .what h3{ font-size:clamp(17px,2vw,22px); font-weight:700; }
+  .exp .what p{ color:var(--muted); margin-top:8px; font-size:13.5px; text-wrap:pretty; max-width:60ch; }
+
+  .edu{ margin-top:28px; }
+  .edu .metarow{ align-items:baseline; }
+  .edu .metarow .v{ font-weight:400; color:var(--muted); max-width:60%; }
+  .edu .metarow .v b{ color:var(--ink); display:block; font-weight:700; }
+
+  /* Contact */
+  .contact-grid{ display:grid; grid-template-columns:1fr 1fr; gap:clamp(20px,3vw,44px); }
+  .clines{ display:flex; flex-direction:column; }
+  .cline{
+    display:flex; align-items:center; gap:14px; text-decoration:none;
+    padding:16px 4px; border-top:var(--line); transition:padding-left .18s, background .18s;
+  }
+  .clines .cline:last-child{ border-bottom:var(--line); }
+  .cline:hover{ padding-left:12px; background:var(--bg); }
+  .cline .ck{ font-size:10.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--muted);
+    width:64px; flex:none; }
+  .cline .cv{ font-size:clamp(14px,1.7vw,18px); font-weight:700; word-break:break-all; }
+  .cline .go{ margin-left:auto; color:var(--stamp); opacity:0; transition:opacity .18s; font-size:13px; }
+  .cline:hover .go{ opacity:1; }
+  .avail{ border:var(--line); padding:clamp(20px,2.5vw,30px); background:var(--bg);
+    display:flex; flex-direction:column; gap:14px; }
+  .avail .dot{ width:9px; height:9px; border-radius:50%; background:var(--stamp);
+    display:inline-block; margin-right:9px; box-shadow:0 0 0 4px var(--stamp-soft); }
+  .avail h3{ font-size:12px; letter-spacing:.16em; text-transform:uppercase; }
+  .avail p{ color:var(--muted); font-size:13.5px; text-wrap:pretty; }
+
+  /* footer */
+  .colophon{
+    display:flex; justify-content:space-between; gap:14px; flex-wrap:wrap;
+    margin-top:18px; padding-top:8px; border-top:3px double var(--border);
+    font-size:10.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--muted);
+  }
+
+  @media (max-width:760px){
+    .cover{ grid-template-columns:1fr; }
+    .cover-meta{ border-left:none; border-top:var(--line); }
+    .about-grid,.contact-grid{ grid-template-columns:1fr; }
+    .about-side{ border-left:none; border-top:var(--line); padding-left:0; padding-top:22px; }
+    .skill-block{ grid-template-columns:1fr; gap:10px; }
+    .exp{ grid-template-columns:1fr; }
+    .exp .when{ border-right:none; border-bottom:1px dashed var(--border); padding-bottom:14px; }
+    .record{ grid-template-columns:auto 1fr; }
+    .record .yr{ grid-column:2; text-align:left; padding-top:0; }
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{ animation:none !important; }
+  }
+</style>
+</head>
+<body>
+<main class="sheet">
+  <span class="reg tl"></span><span class="reg tr"></span>
+  <span class="reg bl"></span><span class="reg br"></span>
+
+  <!-- MASTHEAD -->
+  <header class="masthead-bar">
+    <div class="left">Personal Archive — <b>Portfolio</b> / Single Sheet</div>
+    <div class="right">Ref. <b>JW—2026</b> · Updated <b>Jun 2026</b> · Session <span id="clock">00:00:00</span><span class="blink"></span></div>
+  </header>
+
+  <section class="cover">
+    <div class="cover-main">
+      <div class="filetag">FILE_00 // Subject Dossier</div>
+      <h1 class="name">Jetwat<br /><span class="sur">Warathip</span></h1>
+      <div class="role">
+        <b>Full-Stack Developer (MERN)</b>
+        <span class="sep">//</span>
+        <span>Chonburi, TH</span>
+      </div>
+    </div>
+    <aside class="cover-meta">
+      <div class="metarow"><span class="k">Status</span><span class="v">Open to work</span></div>
+      <div class="metarow"><span class="k">Stack</span><span class="v">MERN</span></div>
+      <div class="metarow"><span class="k">English</span><span class="v">TOEIC 920</span></div>
+      <div class="metarow"><span class="k">Origin</span><span class="v">Manufacturing ERP</span></div>
+      <div class="stamp">Verified · 2026</div>
+    </aside>
+  </section>
+
+  <!-- TABS -->
+  <nav class="tabs" role="tablist" aria-label="Archive sections">
+    <button class="tab" role="tab" aria-selected="true"  data-target="about">      <span class="code">CODE_001</span> About</button>
+    <button class="tab" role="tab" aria-selected="false" data-target="skills">     <span class="code">CODE_002</span> Skills</button>
+    <button class="tab" role="tab" aria-selected="false" data-target="projects">   <span class="code">CODE_003</span> Projects</button>
+    <button class="tab" role="tab" aria-selected="false" data-target="experience"> <span class="code">CODE_004</span> Experience</button>
+    <button class="tab" role="tab" aria-selected="false" data-target="contact">    <span class="code">CODE_005</span> Contact</button>
+  </nav>
+
+  <!-- PANELS -->
+  <section class="panel-wrap">
+    <div class="panel-head">
+      <span class="sect" id="sectName">CODE_001 / About</span>
+      <span class="pg" id="sectPg">Sheet 01 of 05</span>
+    </div>
+
+    <!-- ABOUT -->
+    <article class="panel active" id="about" role="tabpanel">
+      <h2>Summary // FILE_01</h2>
+      <div class="about-grid">
+        <p class="lede">
+          Full-stack developer transitioning from <span class="mark">3+ years</span> in
+          manufacturing ERP at Triumph Motorcycles. Strong in SQL/VBA automation, now
+          building MERN web apps — translating a discipline for process, data validation,
+          and documentation into clean, dependable software.
+        </p>
+        <div class="about-side deftable">
+          <div class="metarow"><span class="k">Discipline</span><span class="v">Full-Stack</span></div>
+          <div class="metarow"><span class="k">Specialty</span><span class="v">MERN / SQL</span></div>
+          <div class="metarow"><span class="k">Background</span><span class="v">ERP · Automation</span></div>
+          <div class="metarow"><span class="k">English</span><span class="v">TOEIC 920</span></div>
+          <div class="metarow"><span class="k">Based in</span><span class="v">Chonburi, TH</span></div>
+        </div>
+      </div>
+    </article>
+
+    <!-- SKILLS -->
+    <article class="panel" id="skills" role="tabpanel">
+      <h2>Capabilities Index // FILE_02</h2>
+      <div class="skill-block">
+        <div class="label"><span class="n">01</span> · Languages</div>
+        <div class="chips">
+          <span class="chip">JavaScript (ES6+)</span><span class="chip">HTML5</span>
+          <span class="chip">CSS3</span><span class="chip">SQL</span><span class="chip">VBA</span>
+        </div>
+      </div>
+      <div class="skill-block">
+        <div class="label"><span class="n">02</span> · Frontend</div>
+        <div class="chips">
+          <span class="chip">React.js</span><span class="chip">React Router v6</span>
+          <span class="chip">Tailwind CSS</span><span class="chip">Vite</span>
+        </div>
+      </div>
+      <div class="skill-block">
+        <div class="label"><span class="n">03</span> · Backend</div>
+        <div class="chips">
+          <span class="chip">Node.js</span><span class="chip">Express.js</span>
+          <span class="chip">MongoDB</span><span class="chip">Mongoose</span><span class="chip">JWT</span>
+        </div>
+      </div>
+      <div class="skill-block">
+        <div class="label"><span class="n">04</span> · Tools</div>
+        <div class="chips">
+          <span class="chip">Git</span><span class="chip">GitHub</span><span class="chip">Figma</span>
+          <span class="chip">Vercel</span><span class="chip">Render</span><span class="chip">VS Code</span>
+        </div>
+      </div>
+      <div class="skill-block">
+        <div class="label"><span class="n">05</span> · Transferable</div>
+        <div class="chips">
+          <span class="chip">Process Improvement</span><span class="chip">Data Validation</span>
+          <span class="chip">Documentation</span>
+        </div>
+      </div>
+    </article>
+
+    <!-- PROJECTS -->
+    <article class="panel" id="projects" role="tabpanel">
+      <h2>Project Registry // FILE_03</h2>
+      <div class="records">
+        <a class="record" href="https://github.com/jetwat" target="_blank" rel="noopener">
+          <span class="fid">FILE_03.1</span>
+          <div class="body">
+            <h3>Readly <span class="arrow">→</span></h3>
+            <p class="desc">Full-stack e-commerce bookstore — catalog, cart, and checkout flow.</p>
+            <div class="stack"><span>MERN</span><span>Tailwind</span><span>Group Project</span></div>
+          </div>
+          <div class="yr">YEAR<b>2026</b></div>
+        </a>
+        <a class="record" href="https://github.com/jetwat" target="_blank" rel="noopener">
+          <span class="fid">FILE_03.2</span>
+          <div class="body">
+            <h3>VocabList <span class="arrow">→</span></h3>
+            <p class="desc">Solo vocabulary app with auth, deployed live on Vercel &amp; Render.</p>
+            <div class="stack"><span>React</span><span>Node.js</span><span>MongoDB</span><span>JWT</span></div>
+          </div>
+          <div class="yr">YEAR<b>2026</b></div>
+        </a>
+        <a class="record" href="https://github.com/jetwat" target="_blank" rel="noopener">
+          <span class="fid">FILE_03.3</span>
+          <div class="body">
+            <h3>Cookie Clicker <span class="arrow">→</span></h3>
+            <p class="desc">Browser incremental game built from vanilla fundamentals.</p>
+            <div class="stack"><span>JavaScript</span><span>HTML</span><span>CSS</span></div>
+          </div>
+          <div class="yr">YEAR<b>2026</b></div>
+        </a>
+        <a class="record" href="https://github.com/jetwat" target="_blank" rel="noopener">
+          <span class="fid">FILE_03.4</span>
+          <div class="body">
+            <h3>Find Your Hat <span class="arrow">→</span></h3>
+            <p class="desc">Terminal pathfinding game with grid logic and input handling.</p>
+            <div class="stack"><span>JavaScript</span><span>Node.js</span></div>
+          </div>
+          <div class="yr">YEAR<b>2026</b></div>
+        </a>
+      </div>
+    </article>
+
+    <!-- EXPERIENCE -->
+    <article class="panel" id="experience" role="tabpanel">
+      <h2>Service Record // FILE_04</h2>
+      <div class="exp">
+        <div class="when"><b>Jul 2025 — Dec 2025</b>LN Closing Bike</div>
+        <div class="what">
+          <div class="org">Triumph Motorcycles (TH)</div>
+          <h3>LN Closing Bike</h3>
+          <p>Built SQL/VBA automation for ERP monthly closing — reducing manual reconciliation and tightening the accuracy of closing data.</p>
+        </div>
+      </div>
+      <div class="exp">
+        <div class="when"><b>Jul 2022 — Jun 2025</b>BOM Officer</div>
+        <div class="what">
+          <div class="org">Triumph Motorcycles (TH)</div>
+          <h3>BOM Officer</h3>
+          <p>Managed bills of materials spanning 2,000–4,000 parts and built Excel automation tools to validate data and streamline documentation across the line.</p>
+        </div>
+      </div>
+
+      <div class="edu">
+        <h2>Education // FILE_04.E</h2>
+        <div class="metarow">
+          <span class="k">2026</span>
+          <span class="v"><b>Generation Thailand — Jr. Software Developer Bootcamp</b>Cohort 12 · Mar–Jun 2026</span>
+        </div>
+        <div class="metarow">
+          <span class="k">2018–22</span>
+          <span class="v"><b>Burapha University — BBA, Int'l Trade &amp; Logistics</b>GPAX 3.54</span>
+        </div>
+      </div>
+    </article>
+
+    <!-- CONTACT -->
+    <article class="panel" id="contact" role="tabpanel">
+      <h2>Correspondence // FILE_05</h2>
+      <div class="contact-grid">
+        <div class="clines">
+          <a class="cline" href="mailto:jetwatwarathip@gmail.com">
+            <span class="ck">Email</span><span class="cv">jetwatwarathip@gmail.com</span><span class="go">↗</span>
+          </a>
+          <a class="cline" href="tel:0947176179">
+            <span class="ck">Phone</span><span class="cv">094-717-6179</span><span class="go">↗</span>
+          </a>
+          <a class="cline" href="https://github.com/jetwat" target="_blank" rel="noopener">
+            <span class="ck">GitHub</span><span class="cv">github.com/jetwat</span><span class="go">↗</span>
+          </a>
+          <a class="cline" href="https://linkedin.com/in/jetwat" target="_blank" rel="noopener">
+            <span class="ck">LinkedIn</span><span class="cv">linkedin.com/in/jetwat</span><span class="go">↗</span>
+          </a>
+        </div>
+        <div class="avail">
+          <h3><span class="dot"></span>Open to work</h3>
+          <p>Seeking a junior full-stack / MERN role. Available for new projects and full-time positions across Thailand and remote.</p>
+          <div class="metarow"><span class="k">Response</span><span class="v">Within 24h</span></div>
+          <div class="metarow"><span class="k">Languages</span><span class="v">TH · EN (920)</span></div>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <footer class="colophon">
+    <span>© 2026 Jetwat Warathip — Personal Archive</span>
+    <span>Set in Space Mono · End of Sheet ▮</span>
+  </footer>
+</main>
+
+<script>
+  (function(){
+    var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+    var panels = document.querySelectorAll('.panel');
+    var sectName = document.getElementById('sectName');
+    var sectPg = document.getElementById('sectPg');
+    var titles = { about:'About', skills:'Skills', projects:'Projects', experience:'Experience', contact:'Contact' };
+    var order = ['about','skills','projects','experience','contact'];
+
+    function pad(n){ return (n<10?'0':'')+n; }
+
+    function activate(target, push){
+      tabs.forEach(function(t){ t.setAttribute('aria-selected', t.dataset.target===target ? 'true':'false'); });
+      panels.forEach(function(p){ p.classList.toggle('active', p.id===target); });
+      var i = order.indexOf(target);
+      sectName.textContent = 'CODE_'+pad(i+1)+' / '+titles[target];
+      sectPg.textContent = 'Sheet '+pad(i+1)+' of 05';
+      try{ localStorage.setItem('jw_archive_tab', target); }catch(e){}
+      if(push && history.replaceState){ history.replaceState(null,'','#'+target); }
+    }
+
+    tabs.forEach(function(t){
+      t.addEventListener('click', function(){ activate(t.dataset.target, true); });
+    });
+
+    document.addEventListener('keydown', function(e){
+      if(e.key!=='ArrowLeft' && e.key!=='ArrowRight') return;
+      if(/INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
+      var cur = order.indexOf((location.hash||'#about').slice(1));
+      if(cur<0) cur=0;
+      var next = e.key==='ArrowRight' ? (cur+1)%order.length : (cur-1+order.length)%order.length;
+      activate(order[next], true);
+    });
+
+    // restore: hash > localStorage > default
+    var start = (location.hash||'').slice(1);
+    if(order.indexOf(start)<0){ try{ start = localStorage.getItem('jw_archive_tab'); }catch(e){} }
+    activate(order.indexOf(start)>=0 ? start : 'about', false);
+
+    // session clock
+    var clk = document.getElementById('clock');
+    function tick(){ var d=new Date(); clk.textContent = pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds()); }
+    tick(); setInterval(tick, 1000);
+  })();
+</script>
+</body>
+</html>
